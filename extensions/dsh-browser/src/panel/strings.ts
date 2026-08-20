@@ -81,10 +81,15 @@ export interface PanelCopy {
     noTrustedOrigins: string
     remove: string
     removeOrigin: (origin: string) => string
+    promptTemplate: string
+    promptTemplateHelp: string
+    promptTemplatePlaceholder: string
     save: string
     cancel: string
     snapshotHint: (maxChars: number) => string
   }
+  injectTemplate: string
+  injectTemplateTooltip: string
   update: {
     eyebrow: string
     title: string
@@ -134,6 +139,9 @@ export interface PanelCopy {
     sendMessage: string
     stopTurn: string
     stoppingTurn: string
+    clearContext: string
+    clearContextConfirm: string
+    clearContextAlert: string
   }
 }
 
@@ -226,6 +234,9 @@ const EN: PanelCopy = {
     approvalNotificationsHelp: 'Notify you when an approval arrives while the side panel is closed',
     autoResumeSession: 'Resume the last conversation',
     autoResumeSessionHelp: 'Reopen the most recently active browser conversation instead of starting over',
+    promptTemplate: 'Prompt template',
+    promptTemplateHelp: 'When enabled, this text is prepended to every message you send. Edit the template here.',
+    promptTemplatePlaceholder: 'Enter your prompt template here…',
     trustedOrigins: 'Always-allowed domains',
     trustedOriginsHelp: 'The approval dialog can trust a domain for the current side-panel session only. Domains added here permanently skip action confirmation when every known origin is trusted. Wildcards include the base domain and subdomains, and stay scoped to their scheme and port; `*.example.com` defaults to HTTPS.',
     trustedOriginInput: 'Domain to always trust (e.g. https://example.com or https://*.example.com)',
@@ -287,7 +298,12 @@ const EN: PanelCopy = {
     sendMessage: 'Send message',
     stopTurn: 'Stop generating',
     stoppingTurn: 'Stopping…',
+    clearContext: 'Clear context',
+    clearContextConfirm: 'Start a new conversation?',
+    clearContextAlert: 'This will clear the current conversation and start a fresh one.',
   },
+  injectTemplate: 'Inject template',
+  injectTemplateTooltip: 'When enabled, your prompt template is prepended to the next message',
 }
 
 const ZH: PanelCopy = {
@@ -387,6 +403,9 @@ const ZH: PanelCopy = {
     noTrustedOrigins: '尚未信任任何域名。',
     remove: '移除',
     removeOrigin: (origin) => `移除 ${origin}`,
+    promptTemplate: 'Prompt 模板',
+    promptTemplateHelp: '启用后，每次发送消息时会自动在消息前附加这段模板文字。在这里编辑模板内容。',
+    promptTemplatePlaceholder: '输入你的 Prompt 模板…',
     save: '保存并连接',
     cancel: '取消',
     snapshotHint: (maxChars) => `页面快照上限为 ${maxChars} 字符，超出内容会被截断。可在 dsh 插件中调整 snapshotMaxChars。`,
@@ -440,7 +459,12 @@ const ZH: PanelCopy = {
     sendMessage: '发送消息',
     stopTurn: '停止生成',
     stoppingTurn: '正在停止…',
+    clearContext: '清除上下文',
+    clearContextConfirm: '新建对话？',
+    clearContextAlert: '将清除当前对话并开始一个新对话。',
   },
+  injectTemplate: '注入模板',
+  injectTemplateTooltip: '启用后，下一条消息会自动携带模板内容',
 }
 
 export const PANEL_COPY: Record<UiLocale, PanelCopy> = { en: EN, zh: ZH }

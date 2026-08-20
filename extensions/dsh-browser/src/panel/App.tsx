@@ -276,6 +276,7 @@ export function App(): React.JSX.Element {
   const [working, setWorking] = useState(false)
   const [stopping, setStopping] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [showClearConfirm, setShowClearConfirm] = useState(false)
   const [approvalQueue, setApprovalQueue] = useState<ApprovalRequest[]>([])
   const [tabAffinity, setTabAffinity] = useState<TabAffinityState | null>(null)
   const [trustedOriginInput, setTrustedOriginInput] = useState('')
@@ -358,6 +359,8 @@ export function App(): React.JSX.Element {
         trustedActionOrigins: raw?.trustedActionOrigins ?? [],
         approvalNotifications: raw?.approvalNotifications ?? true,
         autoResumeSession: raw?.autoResumeSession ?? true,
+        promptTemplate: raw?.promptTemplate ?? '',
+        injectTemplate: raw?.injectTemplate ?? false,
       })
     })
   }, [])
@@ -746,12 +749,18 @@ export function App(): React.JSX.Element {
     setBusy(true)
     setWorking(true)
     setError(null)
+    // Build content array: prepend template when checkbox is enabled.
+    const content: { type: 'text'; text: string }[] = []
+    if (settings?.injectTemplate === true && (settings?.promptTemplate ?? '').trim() !== '') {
+      content.push({ type: 'text', text: settings!.promptTemplate })
+    }
+    content.push({ type: 'text', text })
     // 不渲染乐观行：live user/message 事件即时回显，避免同一消息出现两行。
     try {
       await api.rpc('session.prompt', {
         sessionId: id,
         mode: 'queue',
-        content: [{ type: 'text', text }],
+        content,
       })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
@@ -903,6 +912,18 @@ export function App(): React.JSX.Element {
             <span className="setting-toggle-control" aria-hidden="true"><span /></span>
           </label>
         </div>
+        <div className="settings-panel">
+          <label className="prompt-template-section">
+            <span>{copy.settings.promptTemplate}</span>
+            <small>{copy.settings.promptTemplateHelp}</small>
+            <textarea
+              value={settings?.promptTemplate ?? ''}
+              onChange={(e) => setSettings((prev) => prev === null ? prev : { ...prev, promptTemplate: e.target.value })}
+              placeholder={copy.settings.promptTemplatePlaceholder}
+              rows={6}
+            />
+          </label>
+        </div>
         <section className="trusted-origins" aria-labelledby="trusted-origins-title">
           <div>
             <span id="trusted-origins-title">{copy.settings.trustedOrigins}</span>
@@ -950,6 +971,22 @@ export function App(): React.JSX.Element {
           onClick={() => { void openSessionPicker() }} title={sessionMenuTitle}>
           <span>{sessionMenuTitle}</span>
           <ChevronDownIcon />
+        </button>
+        <label className="inject-template-toggle" title={copy.injectTemplateTooltip}>
+          <input
+            type="checkbox"
+            checked={settings?.injectTemplate ?? false}
+            onChange={(e) => setSettings((prev) => prev === null ? prev : { ...prev, injectTemplate: e.target.checked })}
+          />
+          <span>{copy.injectTemplate}</span>
+        </label>
+        <button className="icon-button clear-context-trigger"
+          disabled={state !== 'connected' || working || sessionChanging}
+          onClick={() => setShowClearConfirm(true)}
+          aria-label={copy.app.clearContext} title={copy.app.clearContext}>
+          <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18">
+            <path d="M4 5h12M8 5V3.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V5M5.5 5l.72 10.8a1 1 0 0 0 1 .92h5.56a1 1 0 0 0 1-.92L14.5 5M8.5 8v7M11.5 8v7" />
+          </svg>
         </button>
         <button className="icon-button settings-trigger" onClick={() => setShowSettings(true)}
           aria-label={copy.app.openSettings} title={copy.app.settings}><SettingsIcon /></button>
@@ -1063,6 +1100,21 @@ export function App(): React.JSX.Element {
           </div>
         </div>
       </footer>
+      {showClearConfirm && (
+        <div className="clear-confirm-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="clear-confirm-title">
+          <section className="clear-confirm-dialog">
+            <h2 id="clear-confirm-title">{copy.app.clearContextConfirm}</h2>
+            <p>{copy.app.clearContextAlert}</p>
+            <div className="clear-confirm-actions">
+              <button className="secondary" onClick={() => setShowClearConfirm(false)}>{copy.settings.cancel}</button>
+              <button className="primary danger" onClick={() => {
+                setShowClearConfirm(false)
+                void startNewSession()
+              }}>{copy.app.clearContext}</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>{approvalDialog}</>
   )
 }

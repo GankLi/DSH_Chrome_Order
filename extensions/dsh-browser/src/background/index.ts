@@ -73,6 +73,10 @@ export interface Settings {
   approvalNotifications: boolean
   /** Restore the last active browser conversation when the panel reopens. */
   autoResumeSession: boolean
+  /** Prompt template prepended to messages when injectTemplate is enabled. */
+  promptTemplate: string
+  /** Whether to prepend promptTemplate to outgoing messages. */
+  injectTemplate: boolean
 }
 
 const SETTINGS_DEFAULTS: Settings = {
@@ -83,6 +87,8 @@ const SETTINGS_DEFAULTS: Settings = {
   trustedActionOrigins: [],
   approvalNotifications: true,
   autoResumeSession: true,
+  promptTemplate: '',
+  injectTemplate: false,
 }
 
 /** 自动探测的候选端口（dsh web 默认 3080；--port 覆盖的常见值）。 */
